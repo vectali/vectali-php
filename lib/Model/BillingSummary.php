@@ -60,8 +60,9 @@ class BillingSummary implements ModelInterface, ArrayAccess, \JsonSerializable
         'mode' => 'string',
         'available_plans' => 'string[]',
         'free_exports' => '\Vectali\Model\BillingSummaryFreeExports',
+        'free_api_conversions' => '\Vectali\Model\BillingSummaryFreeExports',
         'web_credits' => '\Vectali\Model\BillingSummaryWebCredits',
-        'api_credits' => '\Vectali\Model\BillingSummaryWebCredits',
+        'api_credits' => '\Vectali\Model\BillingSummaryApiCredits',
         'web_pro' => '\Vectali\Model\BillingSummaryWebPro',
         'api_starter' => '\Vectali\Model\BillingSummaryApiStarter',
         'customer_portal_available' => 'bool'
@@ -78,6 +79,7 @@ class BillingSummary implements ModelInterface, ArrayAccess, \JsonSerializable
         'mode' => null,
         'available_plans' => null,
         'free_exports' => null,
+        'free_api_conversions' => null,
         'web_credits' => null,
         'api_credits' => null,
         'web_pro' => null,
@@ -94,6 +96,7 @@ class BillingSummary implements ModelInterface, ArrayAccess, \JsonSerializable
         'mode' => false,
         'available_plans' => false,
         'free_exports' => false,
+        'free_api_conversions' => false,
         'web_credits' => false,
         'api_credits' => false,
         'web_pro' => false,
@@ -190,6 +193,7 @@ class BillingSummary implements ModelInterface, ArrayAccess, \JsonSerializable
         'mode' => 'mode',
         'available_plans' => 'availablePlans',
         'free_exports' => 'freeExports',
+        'free_api_conversions' => 'freeApiConversions',
         'web_credits' => 'webCredits',
         'api_credits' => 'apiCredits',
         'web_pro' => 'webPro',
@@ -206,6 +210,7 @@ class BillingSummary implements ModelInterface, ArrayAccess, \JsonSerializable
         'mode' => 'setMode',
         'available_plans' => 'setAvailablePlans',
         'free_exports' => 'setFreeExports',
+        'free_api_conversions' => 'setFreeApiConversions',
         'web_credits' => 'setWebCredits',
         'api_credits' => 'setApiCredits',
         'web_pro' => 'setWebPro',
@@ -222,6 +227,7 @@ class BillingSummary implements ModelInterface, ArrayAccess, \JsonSerializable
         'mode' => 'getMode',
         'available_plans' => 'getAvailablePlans',
         'free_exports' => 'getFreeExports',
+        'free_api_conversions' => 'getFreeApiConversions',
         'web_credits' => 'getWebCredits',
         'api_credits' => 'getApiCredits',
         'web_pro' => 'getWebPro',
@@ -339,6 +345,7 @@ class BillingSummary implements ModelInterface, ArrayAccess, \JsonSerializable
         $this->setIfExists('mode', $data ?? [], null);
         $this->setIfExists('available_plans', $data ?? [], null);
         $this->setIfExists('free_exports', $data ?? [], null);
+        $this->setIfExists('free_api_conversions', $data ?? [], null);
         $this->setIfExists('web_credits', $data ?? [], null);
         $this->setIfExists('api_credits', $data ?? [], null);
         $this->setIfExists('web_pro', $data ?? [], null);
@@ -387,6 +394,9 @@ class BillingSummary implements ModelInterface, ArrayAccess, \JsonSerializable
 
         if ($this->container['free_exports'] === null) {
             $invalidProperties[] = "'free_exports' can't be null";
+        }
+        if ($this->container['free_api_conversions'] === null) {
+            $invalidProperties[] = "'free_api_conversions' can't be null";
         }
         if ($this->container['web_credits'] === null) {
             $invalidProperties[] = "'web_credits' can't be null";
@@ -519,6 +529,33 @@ class BillingSummary implements ModelInterface, ArrayAccess, \JsonSerializable
     }
 
     /**
+     * Gets free_api_conversions
+     *
+     * @return \Vectali\Model\BillingSummaryFreeExports
+     */
+    public function getFreeApiConversions()
+    {
+        return $this->container['free_api_conversions'];
+    }
+
+    /**
+     * Sets free_api_conversions
+     *
+     * @param \Vectali\Model\BillingSummaryFreeExports $free_api_conversions free_api_conversions
+     *
+     * @return self
+     */
+    public function setFreeApiConversions($free_api_conversions)
+    {
+        if (is_null($free_api_conversions)) {
+            throw new \InvalidArgumentException('non-nullable free_api_conversions cannot be null');
+        }
+        $this->container['free_api_conversions'] = $free_api_conversions;
+
+        return $this;
+    }
+
+    /**
      * Gets web_credits
      *
      * @return \Vectali\Model\BillingSummaryWebCredits
@@ -548,7 +585,7 @@ class BillingSummary implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Gets api_credits
      *
-     * @return \Vectali\Model\BillingSummaryWebCredits
+     * @return \Vectali\Model\BillingSummaryApiCredits
      */
     public function getApiCredits()
     {
@@ -558,7 +595,7 @@ class BillingSummary implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets api_credits
      *
-     * @param \Vectali\Model\BillingSummaryWebCredits $api_credits api_credits
+     * @param \Vectali\Model\BillingSummaryApiCredits $api_credits api_credits
      *
      * @return self
      */
