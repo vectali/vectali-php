@@ -8,17 +8,14 @@
 
 # Vectali PHP SDK
 
-Official PHP client for converting raster artwork to clean SVG, PDF, EPS, and DXF vectors. Requires PHP 8.1+ (`curl`, `json`, `mbstring`).
+Official PHP client for converting raster artwork to clean SVG, PDF, EPS, and DXF vectors. Requires PHP 8.2+ with `curl` and `json`. No Composer runtime dependencies.
 
-[Documentation](https://vectali.com/docs/) · [Code Examples](https://vectali.com/docs/code-examples/) · [API Keys](https://app.vectali.com/api) · [Pricing](https://vectali.com/pricing/#api) · [API Reference](./REFERENCE.md)
+[Documentation](https://vectali.com/docs/) · [Code Examples](https://vectali.com/docs/code-examples/) · [API Keys](https://app.vectali.com/api) · [Pricing](https://vectali.com/pricing/#api)
 
 ## Install
 
-Install from this GitHub release (`v0.3.1`):
-
 ```bash
-git clone --branch v0.3.1 https://github.com/vectali/vectali-php.git
-cd vectali-php && composer install --no-scripts --no-plugins
+composer require vectali/vectali
 ```
 
 > Every Vectali account includes **3 free hosted API trial conversions** so you can test end-to-end before choosing a plan.
@@ -32,8 +29,8 @@ require 'vendor/autoload.php';
 $client = new Vectali\Client(getenv('VECTALI_API_KEY'));
 $result = $client->convert('logo.png');
 
-file_put_contents('logo.svg', $result->getSvg());
-file_put_contents('logo.pdf', $client->download($result->getConversionId(), 'pdf'));
+file_put_contents('logo.svg', $result->svg);
+file_put_contents('logo.pdf', $client->download($result->conversionId, 'pdf'));
 ```
 
 ## Key Methods
@@ -60,4 +57,4 @@ file_put_contents('logo.pdf', $client->download($result->getConversionId(), 'pdf
 
 ---
 
-Apache-2.0 · Source & tests in [vectali/api-tooling](https://github.com/vectali/api-tooling) (`v0.3.1`).
+Apache-2.0 · Source & tests in [vectali/api-tooling](https://github.com/vectali/api-tooling) (`v0.4.0`).
