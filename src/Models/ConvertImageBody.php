@@ -12,10 +12,35 @@ use Vectali\Upload;
 final readonly class ConvertImageBody implements \JsonSerializable
 {
     /**
-     * @param Upload $image PNG, JPG, GIF, BMP or WebP, up to 10485760 bytes and 4000000 pixels (4096 per side).
+     * @param Upload $image PNG, JPG, GIF, BMP or WebP, up to 10485760 bytes and 36000000 pixels (8192 per side).
+     *    Larger accepted inputs are automatically downscaled to fit 4000000 pixels and 4096 per side before tracing.
+     * @param ConvertImageBodyEnhance|null $enhance off disables pre-trace neural restoration (default). auto runs 2x
+     *    restoration automatically on small or low-resolution artwork up to 512 px per side. clean2x forces 2x
+     *    pre-trace restoration via Vectali-Clean2x on inputs up to 1024 px per side and 524,288 pixels.
+     * @param ConvertImageBodyGeometricSnap|null $geometricSnap off preserves default fitting. standard recovers
+     *    source-supported corners, lines and circular arcs. cad retains exact circular geometry for CAD export.
+     * @param ConvertImageBodyGeometrySnap|null $geometrySnap Compatibility alias for geometric_snap.
+     * @param null|string $palette Comma-separated list of 1 to 32 distinct #RRGGBB brand colors. Locks all region
+     *    colors to these exact hex values; transparency is preserved separately.
+     * @param ConvertImageBodyRemoveBackground|null $removeBackground preserve keeps the original background (default).
+     *    auto removes uniform solid or fake checkerboard backgrounds on flat graphics and logos, keeps white badge
+     *    interiors and opens letter counters. On photos, auto isolates the subject when possible. Transparent images
+     *    keep their alpha. graphic applies deterministic border and checkerboard removal to logos, badges and shaded
+     *    graphics on a uniform sheet.
+     * @param ConvertImageBodyRemoveCheckerboard|null $removeCheckerboard Set to true to remove only a detected fake
+     *    checkerboard. Use only with remove_background omitted or set to preserve.
+     * @param ConvertImageBodyStore|null $store Save the input and SVG for downloads and completed retries. With
+     *    store=false, save the returned SVG immediately. Billing and operational metadata remain.
      */
     public function __construct(
         public Upload $image,
+        public ?ConvertImageBodyEnhance $enhance = null,
+        public ?ConvertImageBodyGeometricSnap $geometricSnap = null,
+        public ?ConvertImageBodyGeometrySnap $geometrySnap = null,
+        public ?string $palette = null,
+        public ?ConvertImageBodyRemoveBackground $removeBackground = null,
+        public ?ConvertImageBodyRemoveCheckerboard $removeCheckerboard = null,
+        public ?ConvertImageBodyStore $store = null,
     ) {
     }
 
@@ -23,6 +48,27 @@ final readonly class ConvertImageBody implements \JsonSerializable
     {
         return new self(
             image: Codec::decode(Codec::required($data, 'image'), Upload::class),
+            enhance: array_key_exists('enhance', $data)
+                ? Codec::decode($data['enhance'], ConvertImageBodyEnhance::class)
+                : null,
+            geometricSnap: array_key_exists('geometric_snap', $data)
+                ? Codec::decode($data['geometric_snap'], ConvertImageBodyGeometricSnap::class)
+                : null,
+            geometrySnap: array_key_exists('geometry_snap', $data)
+                ? Codec::decode($data['geometry_snap'], ConvertImageBodyGeometrySnap::class)
+                : null,
+            palette: array_key_exists('palette', $data)
+                ? Codec::decode($data['palette'], 'string')
+                : null,
+            removeBackground: array_key_exists('remove_background', $data)
+                ? Codec::decode($data['remove_background'], ConvertImageBodyRemoveBackground::class)
+                : null,
+            removeCheckerboard: array_key_exists('remove_checkerboard', $data)
+                ? Codec::decode($data['remove_checkerboard'], ConvertImageBodyRemoveCheckerboard::class)
+                : null,
+            store: array_key_exists('store', $data)
+                ? Codec::decode($data['store'], ConvertImageBodyStore::class)
+                : null,
         );
     }
 
@@ -30,6 +76,43 @@ final readonly class ConvertImageBody implements \JsonSerializable
     {
         $data = [];
         $data['image'] = Codec::encode($this->image, Upload::class, $forRequest);
+        if ($this->enhance !== null) {
+            $data['enhance'] = Codec::encode($this->enhance, ConvertImageBodyEnhance::class, $forRequest);
+        }
+        if ($this->geometricSnap !== null) {
+            $data['geometric_snap'] = Codec::encode(
+                $this->geometricSnap,
+                ConvertImageBodyGeometricSnap::class,
+                $forRequest,
+            );
+        }
+        if ($this->geometrySnap !== null) {
+            $data['geometry_snap'] = Codec::encode(
+                $this->geometrySnap,
+                ConvertImageBodyGeometrySnap::class,
+                $forRequest,
+            );
+        }
+        if ($this->palette !== null) {
+            $data['palette'] = Codec::encode($this->palette, 'string', $forRequest);
+        }
+        if ($this->removeBackground !== null) {
+            $data['remove_background'] = Codec::encode(
+                $this->removeBackground,
+                ConvertImageBodyRemoveBackground::class,
+                $forRequest,
+            );
+        }
+        if ($this->removeCheckerboard !== null) {
+            $data['remove_checkerboard'] = Codec::encode(
+                $this->removeCheckerboard,
+                ConvertImageBodyRemoveCheckerboard::class,
+                $forRequest,
+            );
+        }
+        if ($this->store !== null) {
+            $data['store'] = Codec::encode($this->store, ConvertImageBodyStore::class, $forRequest);
+        }
 
         return $data;
     }

@@ -14,7 +14,14 @@ final readonly class Conversion implements \JsonSerializable
      * @param int $paths Artwork path count, excluding clipping paths, masks, definitions and seam helpers. Not a
      *    quality score.
      * @param ConversionAllowanceUsedThisCall|null $allowanceUsedThisCall
+     * @param ConversionBackgroundPath|null $backgroundPath Background processing path. neural_foreground means the
+     *    photo background was removed. needs_neural means the background was kept. Transparent images retain their
+     *    alpha.
+     * @param bool|null $checkerboardDetected
+     * @param ConversionEnhancePath|null $enhancePath Pre-trace restoration path. clean2x means the input was restored
+     *    and upscaled 2x by Vectali-Clean2x before tracing.
      * @param bool|null $reusedResult
+     * @param bool|null $stored Present only for a stateless conversion. The conversion ID cannot retrieve artwork.
      */
     public function __construct(
         public string $conversionId,
@@ -24,7 +31,11 @@ final readonly class Conversion implements \JsonSerializable
         public int $processingMs,
         public string $svg,
         public ?ConversionAllowanceUsedThisCall $allowanceUsedThisCall = null,
+        public ?ConversionBackgroundPath $backgroundPath = null,
+        public ?bool $checkerboardDetected = null,
+        public ?ConversionEnhancePath $enhancePath = null,
         public ?bool $reusedResult = null,
+        public ?bool $stored = null,
     ) {
     }
 
@@ -40,8 +51,20 @@ final readonly class Conversion implements \JsonSerializable
             allowanceUsedThisCall: array_key_exists('allowance_used_this_call', $data)
                 ? Codec::decode($data['allowance_used_this_call'], ConversionAllowanceUsedThisCall::class)
                 : null,
+            backgroundPath: array_key_exists('background_path', $data)
+                ? Codec::decode($data['background_path'], ConversionBackgroundPath::class)
+                : null,
+            checkerboardDetected: array_key_exists('checkerboard_detected', $data)
+                ? Codec::decode($data['checkerboard_detected'], 'bool')
+                : null,
+            enhancePath: array_key_exists('enhance_path', $data)
+                ? Codec::decode($data['enhance_path'], ConversionEnhancePath::class)
+                : null,
             reusedResult: array_key_exists('reused_result', $data)
                 ? Codec::decode($data['reused_result'], 'bool')
+                : null,
+            stored: array_key_exists('stored', $data)
+                ? Codec::decode($data['stored'], 'bool')
                 : null,
         );
     }
@@ -62,8 +85,24 @@ final readonly class Conversion implements \JsonSerializable
                 $forRequest,
             );
         }
+        if ($this->backgroundPath !== null) {
+            $data['background_path'] = Codec::encode(
+                $this->backgroundPath,
+                ConversionBackgroundPath::class,
+                $forRequest,
+            );
+        }
+        if ($this->checkerboardDetected !== null) {
+            $data['checkerboard_detected'] = Codec::encode($this->checkerboardDetected, 'bool', $forRequest);
+        }
+        if ($this->enhancePath !== null) {
+            $data['enhance_path'] = Codec::encode($this->enhancePath, ConversionEnhancePath::class, $forRequest);
+        }
         if ($this->reusedResult !== null) {
             $data['reused_result'] = Codec::encode($this->reusedResult, 'bool', $forRequest);
+        }
+        if ($this->stored !== null) {
+            $data['stored'] = Codec::encode($this->stored, 'bool', $forRequest);
         }
 
         return $data;

@@ -14,8 +14,9 @@ use Vectali\Models\ConvertImageBody;
 final readonly class ConvertImageRequest
 {
     /**
-     * @param null|string $idempotencyKey Recommended: reuse the same key with identical image bytes when retrying.
-     *    Different bytes with a completed key return 409 idempotency_conflict. Omission creates a fresh key per call.
+     * @param null|string $idempotencyKey Recommended: reuse the same key with identical image bytes and cleanup
+     *    options when retrying a stored conversion. Different bytes or cleanup options with a completed key return 409
+     *    idempotency_conflict. Omission creates a fresh key per call.
      */
     public function __construct(
         public ConvertImageBody $body,

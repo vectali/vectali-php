@@ -13,12 +13,14 @@ final readonly class BillingSummaryWebPro implements \JsonSerializable
     /**
      * @param null|string $currentPeriodEnd
      * @param null|string $status
+     * @param BillingSummaryWebProApiConversions|null $apiConversions
      */
     public function __construct(
         public bool $active,
         public bool $cancelAtPeriodEnd,
         public ?string $currentPeriodEnd,
         public ?string $status,
+        public ?BillingSummaryWebProApiConversions $apiConversions = null,
     ) {
     }
 
@@ -29,6 +31,9 @@ final readonly class BillingSummaryWebPro implements \JsonSerializable
             cancelAtPeriodEnd: Codec::decode(Codec::required($data, 'cancelAtPeriodEnd'), 'bool'),
             currentPeriodEnd: Codec::decode(Codec::required($data, 'currentPeriodEnd'), ['union', ['null', 'string']]),
             status: Codec::decode(Codec::required($data, 'status'), ['union', ['null', 'string']]),
+            apiConversions: array_key_exists('apiConversions', $data)
+                ? Codec::decode($data['apiConversions'], BillingSummaryWebProApiConversions::class)
+                : null,
         );
     }
 
@@ -39,6 +44,13 @@ final readonly class BillingSummaryWebPro implements \JsonSerializable
         $data['cancelAtPeriodEnd'] = Codec::encode($this->cancelAtPeriodEnd, 'bool', $forRequest);
         $data['currentPeriodEnd'] = Codec::encode($this->currentPeriodEnd, ['union', ['null', 'string']], $forRequest);
         $data['status'] = Codec::encode($this->status, ['union', ['null', 'string']], $forRequest);
+        if ($this->apiConversions !== null) {
+            $data['apiConversions'] = Codec::encode(
+                $this->apiConversions,
+                BillingSummaryWebProApiConversions::class,
+                $forRequest,
+            );
+        }
 
         return $data;
     }
